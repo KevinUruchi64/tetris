@@ -70,6 +70,11 @@ jobs:
                  `### Riesgos y casos borde`, `### Cómo verificar`, `### Preguntas abiertas`
                  (omite esta última si no hay).
 
+            El diagnóstico se publica tal cual como comentario del issue: escríbelo en
+            GitHub Flavored Markdown válido (encabezados, listas, tablas y bloques de código
+            con ``` indicando el lenguaje), con saltos de línea reales, sin HTML y sin
+            envolver todo el texto en un bloque de código.
+
             Distingue lo que comprobaste en el código de lo que supones. Si el issue incluye
             imágenes, indica que no pudiste verlas. No menciones usuarios con @.
           claude_args: |
