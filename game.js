@@ -4,18 +4,6 @@ const COLS = 10;
 const ROWS = 20;
 const BLOCK = 30;
 
-const COLORS = [
-  null,
-  '#4dd0e1', // I - cyan
-  '#ffd54f', // O - yellow
-  '#ba68c8', // T - purple
-  '#81c784', // S - green
-  '#e57373', // Z - red
-  '#90caf9', // J - pale blue
-  '#ffb74d', // L - orange
-  '#9e9e9e', // tuerca - gris metálico
-];
-
 const PIECES = [
   null,
   [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]], // I
@@ -44,6 +32,11 @@ const overlayTitle = document.getElementById('overlay-title');
 const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
 const themeToggle = document.getElementById('theme-toggle');
+const skinSelect = document.getElementById('skin-select');
+const SKIN_KEY = 'tetris.skin';
+
+// La skin es una preferencia (localStorage): tampoco se reinicia en init()
+let skin = SKINS.retro;
 
 // El tema no es parte de la partida: no se reinicia en init()
 let gridColor = '#22222e';
@@ -168,14 +161,10 @@ function updateHUD() {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
+  context.save();
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = highlightColor;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
-  context.globalAlpha = 1;
+  skin.drawBlock(context, x * size, y * size, skin.colors[colorIndex], size, highlightColor);
+  context.restore();
 }
 
 function drawGrid() {
@@ -320,6 +309,11 @@ function applyTheme(theme) {
   const light = theme === 'light';
   themeToggle.textContent = light ? 'Modo oscuro' : 'Modo claro';
   themeToggle.setAttribute('aria-pressed', String(light));
+  refreshColors();
+}
+
+// Relee las variables CSS (dependen de tema y skin) y repinta
+function refreshColors() {
   const styles = getComputedStyle(document.documentElement);
   gridColor = styles.getPropertyValue('--grid').trim();
   highlightColor = styles.getPropertyValue('--highlight').trim();
@@ -332,6 +326,50 @@ themeToggle.addEventListener('click', () => {
   themeToggle.blur(); // evita que Espacio/Enter reactiven el botón
 });
 
+function applySkin(name) {
+  if (!Object.hasOwn(SKINS, name)) name = 'retro';
+  skin = SKINS[name];
+  document.documentElement.dataset.skin = name;
+  skinSelect.value = name;
+  themeToggle.disabled = name === 'neon'; // Neon siempre es negra
+  themeToggle.title = themeToggle.disabled ? 'La skin Neon siempre es oscura' : '';
+  refreshColors();
+}
+
+for (const [name, { label }] of Object.entries(SKINS))
+  skinSelect.add(new Option(label, name));
+
+skinSelect.addEventListener('change', () => {
+  applySkin(skinSelect.value);
+  try {
+    localStorage.setItem(SKIN_KEY, skinSelect.value);
+  } catch { /* almacenamiento bloqueado: la skin dura solo esta sesión */ }
+  skinSelect.blur(); // devuelve el teclado al juego
+});
+
+// Si el selector conserva el foco tras un clic (sin elegir otra skin no hay
+// `change`), la primera tecla de juego se lo devuelve al juego sin cambiar la skin.
+// Con foco por teclado (Tab) las flechas siguen sirviendo para elegir.
+const GAME_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'KeyX', 'KeyP'];
+let skinFocusByPointer = false;
+skinSelect.addEventListener('pointerdown', () => { skinFocusByPointer = true; });
+skinSelect.addEventListener('blur', () => { skinFocusByPointer = false; });
+
+// las teclas sobre el selector no deben llegar a los controles del juego
+skinSelect.addEventListener('keydown', e => {
+  e.stopPropagation();
+  if (skinFocusByPointer && GAME_KEYS.includes(e.code)) {
+    e.preventDefault();
+    skinSelect.blur();
+  }
+});
+
 applyTheme('dark');
+
+let savedSkin = null;
+try {
+  savedSkin = localStorage.getItem(SKIN_KEY);
+} catch { /* almacenamiento bloqueado */ }
+applySkin(savedSkin);
 
 init();

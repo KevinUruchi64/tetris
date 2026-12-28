@@ -19,12 +19,13 @@ UI strings (`PAUSA`, `Puntuación`, `Reiniciar`), `<html lang="es">` and `README
 
 ## Architecture
 
-All logic is in `game.js`, loaded as a classic script (no modules) that calls `init()` on load. State lives in top-level `let` variables, and `init()` is also the restart handler, so any new state must be reset there.
+All game logic is in `game.js`, loaded as a classic script (no modules) that calls `init()` on load; `skins.js` (classic script, loaded before it) defines `SKINS`. State lives in top-level `let` variables, and `init()` is also the restart handler, so any new state must be reset there.
 
-- **Color index is the piece identity.** A piece's type (1–8) indexes both `PIECES` and `COLORS`, and the same number fills the shape matrix cells and, after `merge()`, the `board` cells (`0` = empty). Type 8 is the "tuerca" (3×3, empty center), picked by `randomPiece()` with probability `NUT_CHANCE`; otherwise one of the 7 classics (hardcoded `7`). Adding a piece means updating both arrays and `randomPiece()`.
+- **Color index is the piece identity.** A piece's type (1–8) indexes both `PIECES` and each skin's `colors`, and the same number fills the shape matrix cells and, after `merge()`, the `board` cells (`0` = empty). Type 8 is the "tuerca" (3×3, empty center), picked by `randomPiece()` with probability `NUT_CHANCE`; otherwise one of the 7 classics (hardcoded `7`). Adding a piece means updating `PIECES`, all four `colors` arrays and `randomPiece()`.
 - **Lock chain:** `lockPiece()` → `merge()` → `clearLines()` → `spawn()` → possibly `endGame()`. It is reached from three places: gravity in `loop()`, `softDrop()` and `hardDrop()`.
 - **Two update paths:** `loop()` (`requestAnimationFrame`) handles gravity and drawing; the `keydown` listener mutates state directly. Pause and game over work by cancelling `animId`, so check what happens when they are triggered from *inside* `loop()`, which schedules the next frame after the lock chain returns.
 - **HUD is not redrawn by the loop.** Score, lines and level appear only when `updateHUD()` is called.
+- **Skins:** `drawBlock()` delegates to the active skin (`SKINS[name].drawBlock`), inside `save()/restore()`. Page colors come from CSS variables selected by `data-skin` and `data-theme` on `<html>`; canvas colors are re-read in `refreshColors()`. Neon is always dark and disables the theme toggle. The skin is a preference (`localStorage` `tetris.skin`), not game state.
 - **Overlay is shared** between pause and game over (`#overlay`, toggled with the `hidden` class).
 
 ## Keeping files in sync
