@@ -20,7 +20,8 @@ Implementación del clásico **Tetris** en JavaScript vanilla, usando HTML5 Canv
   - [Cómo funciona](#cómo-funciona)
     - [1. `index.html`](#1-indexhtml)
     - [2. `style.css`](#2-stylecss)
-    - [3. `game.js`](#3-gamejs)
+    - [3. `skins.js`](#3-skinsjs)
+    - [4. `game.js`](#4-gamejs)
     - [Flujo del juego](#flujo-del-juego)
   - [Tecnologías](#tecnologías)
   - [Estructura del proyecto](#estructura-del-proyecto)
@@ -43,6 +44,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Sistema de puntuación** clásico de Tetris (100 / 300 / 500 / 800 multiplicado por nivel).
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
+- **4 skins** (Retro, Neon, Pastel, Pixel art) que se cambian sin recargar.
 
 ---
 
@@ -89,11 +91,20 @@ Después abre `http://localhost:8000` en el navegador.
 
 El botón **Modo claro / Modo oscuro** (arriba a la derecha) alterna el tema. Por defecto el juego inicia en modo oscuro; la elección no se guarda entre sesiones. Los colores del tema son variables CSS en `style.css` (`:root` y `:root[data-theme="light"]`).
 
+El selector de **skin** (arriba a la izquierda) cambia la apariencia completa al momento y recuerda la elección en `localStorage` (clave `tetris.skin`). Con el foco en el selector, el teclado no controla el juego.
+
+| Skin      | Aspecto                                                      |
+| --------- | ------------------------------------------------------------ |
+| Retro     | Bloques cuadrados y colores planos (por defecto)             |
+| Neon      | Fondo negro y brillo; siempre oscura (desactiva el modo claro) |
+| Pastel    | Colores suaves y bordes redondeados                          |
+| Pixel art | Textura pixelada sobre cada bloque                           |
+
 ---
 
 ## Cómo funciona
 
-El juego se compone de tres archivos que cooperan:
+El juego se compone de cuatro archivos que cooperan:
 
 ### 1. `index.html`
 
@@ -107,7 +118,11 @@ Define la estructura visual:
 
 Aporta el aspecto visual con estética _dark / retro arcade_: fondo oscuro, tipografía monoespaciada para los marcadores y _backdrop blur_ en los overlays.
 
-### 3. `game.js`
+### 3. `skins.js`
+
+Define `SKINS`: cada skin aporta `label`, `colors` (9 entradas, índice 0 vacío y 1–8 por tipo de pieza) y `drawBlock`. Se carga antes que `game.js`, cuyo `drawBlock()` delega en la skin activa. El resto de la página se ajusta con `data-skin` en `<html>` y variables CSS. Neon cachea sus bloques con brillo en canvas offscreen.
+
+### 4. `game.js`
 
 Contiene toda la lógica del juego. A grandes rasgos:
 
@@ -161,6 +176,7 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 03-tetris/
 ├── index.html      # Estructura del DOM y canvas
 ├── style.css       # Estilos del juego (dark theme)
+├── skins.js        # Skins: colores y dibujo de bloques
 ├── game.js         # Toda la lógica del Tetris (~300 líneas)
 └── README.md
 ```
@@ -169,14 +185,14 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 
 ## Personalización
 
-Algunos parámetros fáciles de tunear en `game.js`:
+Algunos parámetros fáciles de tunear en `game.js` (las paletas están en `skins.js`):
 
 | Constante      | Significado                              | Por defecto           |
 | -------------- | ---------------------------------------- | --------------------- |
 | `COLS`         | Columnas del tablero                     | `10`                  |
 | `ROWS`         | Filas del tablero                        | `20`                  |
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
-| `COLORS`       | Paleta de colores por tipo de pieza      | 8 colores             |
+| `SKINS.*.colors` | Paleta de cada skin (en `skins.js`)    | 8 colores             |
 | `NUT_CHANCE`   | Probabilidad de que salga la tuerca      | `0.05`                |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |

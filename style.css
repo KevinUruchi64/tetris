@@ -39,6 +39,164 @@
   --danger: #d32f2f;
 }
 
+/* ---- Skins ---- */
+/* Retro es la base: solo define los colores del título */
+:root {
+  --title-1: #ba68c8;
+  --title-2: #e57373;
+  --title-3: #ffb74d;
+  --title-4: #ffd54f;
+  --title-5: #4dd0e1;
+  --title-6: #81c784;
+}
+
+.title span:nth-child(1) { color: var(--title-1); }
+.title span:nth-child(2) { color: var(--title-2); }
+.title span:nth-child(3) { color: var(--title-3); }
+.title span:nth-child(4) { color: var(--title-4); }
+.title span:nth-child(5) { color: var(--title-5); }
+.title span:nth-child(6) { color: var(--title-6); }
+
+/* Neon: siempre negra, ignora el modo claro/oscuro */
+:root[data-skin="neon"] {
+  --bg: #000000;
+  --text: #e6f7ff;
+  --surface: #000000;
+  --border: #00f0ff;
+  --label: #d64dff;
+  --muted: #9fb4c7;
+  --accent: #00f0ff;
+  --accent-hover: #7ff8ff;
+  --accent-text: #000000;
+  --grid: #14141f;
+  --overlay-bg: rgba(0, 0, 0, 0.75);
+  --kbd-bg: #07070d;
+  --kbd-border: #3d3d70;
+  --kbd-text: #e6f7ff;
+  --shadow: rgba(0, 240, 255, 0.3);
+  --danger: #ff2b6d;
+  --title-1: #d64dff;
+  --title-2: #ff2b6d;
+  --title-3: #ff9a1f;
+  --title-4: #fff01f;
+  --title-5: #00f0ff;
+  --title-6: #39ff14;
+}
+
+:root[data-skin="neon"] .title {
+  text-shadow: 0 0 8px currentColor, 0 0 20px currentColor;
+}
+
+:root[data-skin="pastel"] {
+  --bg: #2b2635;
+  --text: #f4eefa;
+  --surface: #363043;
+  --border: #554b69;
+  --label: #b9a9d0;
+  --muted: #c9bfd8;
+  --accent: #d9b8f0;
+  --accent-hover: #e9d3fa;
+  --accent-text: #2b2635;
+  --grid: #423b51;
+  --overlay-bg: rgba(43, 38, 53, 0.78);
+  --kbd-bg: #423b51;
+  --kbd-border: #63597a;
+  --kbd-text: #e8def5;
+  --shadow: rgba(0, 0, 0, 0.35);
+  --danger: #f7b5b5;
+  --title-1: #d9b8f0;
+  --title-2: #f7b5b5;
+  --title-3: #ffd1a6;
+  --title-4: #fdeaa0;
+  --title-5: #a8e6ef;
+  --title-6: #bde8bf;
+}
+
+:root[data-skin="pastel"][data-theme="light"] {
+  --bg: #fdf3f7;
+  --text: #4a3f55;
+  --surface: #fffbfd;
+  --border: #ecd3e2;
+  --label: #8a7397;
+  --muted: #6f617c;
+  --accent: #8a5fb0;
+  --accent-hover: #744a99;
+  --accent-text: #ffffff;
+  --grid: #f5e6ee;
+  --overlay-bg: rgba(253, 243, 247, 0.82);
+  --kbd-bg: #f8e8f1;
+  --kbd-border: #e3c4d7;
+  --kbd-text: #5a4a68;
+  --shadow: rgba(138, 95, 176, 0.18);
+  --danger: #c2546e;
+  /* tonos algo más intensos para que el título se lea sobre fondo claro */
+  --title-1: #a873cc;
+  --title-2: #df7b7b;
+  --title-3: #e09253;
+  --title-4: #c4a127;
+  --title-5: #3fa9bb;
+  --title-6: #5fae66;
+}
+
+:root[data-skin="pastel"] :is(#board, #next-canvas, .overlay) {
+  border-radius: 14px;
+}
+
+:root[data-skin="pixel"] {
+  --bg: #181028;
+  --text: #fcfcfc;
+  --surface: #0c0818;
+  --border: #6844fc;
+  --label: #a4a0d8;
+  --muted: #bcbcd8;
+  --accent: #f8b800;
+  --accent-hover: #fcd860;
+  --accent-text: #181028;
+  --grid: #1e1834;
+  --overlay-bg: rgba(12, 8, 24, 0.8);
+  --kbd-bg: #2c2050;
+  --kbd-border: #6844fc;
+  --kbd-text: #fcfcfc;
+  --danger: #f83800;
+  --title-1: #9c5ce0;
+  --title-2: #e40058;
+  --title-3: #f87800;
+  --title-4: #f8b800;
+  --title-5: #3cbcfc;
+  --title-6: #00b800;
+}
+
+:root[data-skin="pixel"][data-theme="light"] {
+  --bg: #e8e0c8;
+  --text: #201830;
+  --surface: #fcf8e8;
+  --border: #503000;
+  --label: #6c5830;
+  --muted: #4c4028;
+  --accent: #a81000;
+  --accent-hover: #801000;
+  --accent-text: #fcfcfc;
+  --grid: #ece4cc;
+  --overlay-bg: rgba(232, 224, 200, 0.82);
+  --kbd-bg: #fcf8e8;
+  --kbd-border: #503000;
+  --kbd-text: #201830;
+  --shadow: rgba(80, 48, 0, 0.25);
+  --danger: #a81000;
+}
+
+:root[data-skin="pixel"] body {
+  font-family: 'Courier New', Courier, monospace;
+}
+
+:root[data-skin="pixel"] :is(#board, #next-canvas, .overlay, #restart-btn, #theme-toggle, #skin-select, kbd) {
+  border-radius: 0;
+}
+
+:root[data-skin="pixel"] .title {
+  text-shadow: 3px 3px 0 var(--shadow);
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -226,4 +384,30 @@ kbd {
 
 #theme-toggle:hover {
   border-color: var(--accent);
+}
+
+/* ---- Selector de skin ---- */
+#skin-select {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#skin-select:hover {
+  border-color: var(--accent);
+}
+
+#theme-toggle:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  border-color: var(--border);
 }
