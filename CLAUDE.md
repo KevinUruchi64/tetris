@@ -19,16 +19,17 @@ UI strings (`PAUSA`, `Puntuación`, `Reiniciar`), `<html lang="es">` and `README
 
 ## Architecture
 
-All logic is in `game.js`, loaded as a classic script (no modules) that calls `init()` on load. State lives in top-level `let` variables, and `init()` is also the restart handler, so any new state must be reset there.
+All logic is in `game.js`, loaded as a classic script (no modules) that calls `init()` on load. State lives in top-level `let` variables, and `init()` is also the restart handler, so any new game state must be reset there (preferences such as `startLevel` are not; `baseLevel` holds the start level of the current game).
 
 - **Color index is the piece identity.** A piece's type (1–8) indexes both `PIECES` and `COLORS`, and the same number fills the shape matrix cells and, after `merge()`, the `board` cells (`0` = empty). Type 8 is the "tuerca" (3×3, empty center), picked by `randomPiece()` with probability `NUT_CHANCE`; otherwise one of the 7 classics (hardcoded `7`). Adding a piece means updating both arrays and `randomPiece()`.
 - **Lock chain:** `lockPiece()` → `merge()` → `clearLines()` → `spawn()` → possibly `endGame()`. It is reached from three places: gravity in `loop()`, `softDrop()` and `hardDrop()`.
 - **Two update paths:** `loop()` (`requestAnimationFrame`) handles gravity and drawing; the `keydown` listener mutates state directly. Pause and game over work by cancelling `animId`, so check what happens when they are triggered from *inside* `loop()`, which schedules the next frame after the lock chain returns.
 - **HUD is not redrawn by the loop.** Score, lines and level appear only when `updateHUD()` is called.
-- **Overlay is shared** between pause and game over (`#overlay`, toggled with the `hidden` class).
+- **Two overlays**, both toggled with the `hidden` class: `#pause-menu` (pause) and `#overlay` (game over only).
+- **Input blocking:** while paused only `P`/`Escape` are handled; after resuming, auto-repeat is honoured only for keys in `playKeys` (pressed during active play).
 
 ## Keeping files in sync
 
 - `COLS × BLOCK` by `ROWS × BLOCK` must match `width`/`height` of `<canvas id="board">` in `index.html`.
 - `drawNext()` uses its own cell size (`NB = 30`) and a 4×4 grid, matching the 120×120 `#next-canvas`.
-- Controls are listed in the `keydown` listener, the panel in `index.html` and the table in `README.md`. Scoring, speed formula and tunable constants are also documented in `README.md`.
+- Controls are listed in the `keydown` listener, the panel and pause menu in `index.html` and the table in `README.md`. Scoring, speed formula and tunable constants are also documented in `README.md`.
