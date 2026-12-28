@@ -44,12 +44,24 @@ const overlayTitle = document.getElementById('overlay-title');
 const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
 const themeToggle = document.getElementById('theme-toggle');
+const startScreen = document.getElementById('start-screen');
+const startRecords = document.getElementById('start-records');
+const startBtn = document.getElementById('start-btn');
+const resetRecordsBtn = document.getElementById('reset-records-btn');
+const gameOverPanel = document.getElementById('gameover-records');
+const newRecordEl = document.getElementById('new-record');
+const recordForm = document.getElementById('record-form');
+const nameInput = document.getElementById('player-name');
+const overRecords = document.getElementById('over-records');
 
 // El tema no es parte de la partida: no se reinicia en init()
 let gridColor = '#22222e';
 let highlightColor = 'rgba(255,255,255,0.12)';
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
+let combo, maxCombo;
+let started = false;     // false mientras se ve la pantalla de inicio
+let pendingRecord = null; // puntuación del top aún sin guardar
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
@@ -113,6 +125,9 @@ function clearLines() {
       r++;
     }
   }
+  // combo: fijaciones consecutivas que limpian al menos una línea
+  combo = cleared ? combo + 1 : 0;
+  maxCombo = Math.max(maxCombo, combo);
   if (cleared) {
     lines += cleared;
     score += (LINE_SCORES[cleared] || 0) * level;
@@ -237,10 +252,49 @@ function endGame() {
   overlayTitle.textContent = 'GAME OVER';
   overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
   overlay.classList.remove('hidden');
+  showGameOverRecords();
+}
+
+function showGameOverRecords() {
+  Records.updateStats(maxCombo, lines);
+  const entry = { name: '…', score, lines, level };
+  const { data, index } = Records.preview(entry);
+  const isRecord = index !== -1;
+  pendingRecord = isRecord ? entry : null;
+  newRecordEl.classList.toggle('hidden', !isRecord);
+  recordForm.classList.toggle('hidden', !isRecord);
+  Records.render(overRecords, index, data);
+  gameOverPanel.classList.remove('hidden');
+  if (isRecord) {
+    nameInput.value = '';
+    nameInput.focus();
+  }
+}
+
+// guarda una sola vez la puntuación pendiente
+function savePendingRecord() {
+  if (!pendingRecord) return;
+  const index = Records.add({ ...pendingRecord, name: nameInput.value });
+  pendingRecord = null;
+  recordForm.classList.add('hidden');
+  Records.render(overRecords, index);
+}
+
+function resetRecords() {
+  if (!confirm('¿Borrar todos los records?')) return;
+  Records.reset();
+  Records.render(startRecords);
+  Records.render(overRecords);
+}
+
+function startGame() {
+  started = true;
+  startScreen.classList.add('hidden');
+  init();
 }
 
 function togglePause() {
-  if (gameOver) return;
+  if (!started || gameOver) return;
   paused = !paused;
   if (!paused) {
     lastTime = performance.now();
@@ -271,6 +325,10 @@ function loop(ts) {
 }
 
 function init() {
+  savePendingRecord(); // reiniciar con nombre sin guardar no pierde el record
+  combo = 0;
+  maxCombo = 0;
+  gameOverPanel.classList.add('hidden');
   board = createBoard();
   score = 0;
   lines = 0;
@@ -289,6 +347,8 @@ function init() {
 }
 
 document.addEventListener('keydown', e => {
+  // sin partida o escribiendo el nombre: las teclas no controlan el juego
+  if (!started || e.target === nameInput) return;
   if (e.code === 'KeyP') { togglePause(); return; }
   if (paused || gameOver) return;
   switch (e.code) {
@@ -314,6 +374,18 @@ document.addEventListener('keydown', e => {
 });
 
 restartBtn.addEventListener('click', init);
+startBtn.addEventListener('click', startGame);
+resetRecordsBtn.addEventListener('click', resetRecords);
+recordForm.addEventListener('submit', e => {
+  e.preventDefault();
+  savePendingRecord();
+});
+// una tecla mantenida al morir no debe llenar el nombre de espacios
+nameInput.addEventListener('input', () => {
+  if (!nameInput.value.trim()) nameInput.value = '';
+});
+// cerrar o recargar con el nombre sin guardar no pierde el record
+window.addEventListener('pagehide', savePendingRecord);
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
@@ -334,4 +406,4 @@ themeToggle.addEventListener('click', () => {
 
 applyTheme('dark');
 
-init();
+Records.render(startRecords); // la partida empieza al pulsar Jugar
